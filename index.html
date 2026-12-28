@@ -296,9 +296,7 @@ const totalPages = Math.ceil(total / pageSize);
 if (!window.allItems && Array.isArray(products)) {
   window.allItems = products.map(mapData);
 }
-  <Elicitation label="想看卡片勾选框位置" query="帮我看看 render 函数里应该把勾选框插在哪里？"/>
-  <Elicitation label="200 条分页怎么接" query="怎么把 #pageSizeSelect 接进 render 分页逻辑里？"/>
-</ElicitationsGroup>
+  
         render(filteredData, 1);
     }
 
