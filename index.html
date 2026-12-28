@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>美妆工具-VMI最新机会商品</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
         body { font-family: 'PingFang SC', sans-serif; background: #f4f4f7; color: #333; margin: 0; padding: 20px; }
         .container { max-width: 1200px; margin: 0 auto; }
@@ -100,6 +101,18 @@
         <button class="reset-btn" onclick="resetFilters()">重置筛选</button>
         <span id="countDisplay" style="font-weight:bold; color:#ee4d2d; margin-left:auto;"></span>
     </div>
+    <div id="exportToolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0;">
+  <label>批次：<input id="exportBatch" type="text" value="批次1" style="width:90px;padding:6px;"></label>
+  <select id="pageSizeSelect" style="padding:6px;">
+    <option value="50">50款/页</option>
+    <option value="100">100款/页</option>
+    <option value="200" selected>200款/页</option>
+  </select>
+  <button id="btnSelectPage" type="button" style="padding:6px 12px;">全选本页</button>
+  <button id="btnClearSelected" type="button" style="padding:6px 12px;">清空勾选</button>
+  <button id="btnExportSelected" type="button" style="padding:6px 12px;">导出已勾选 (<span id="selectedCount">0</span>)</button>
+  <button id="btnExportFiltered" type="button" style="padding:6px 12px;">导出当前筛选全部</button>
+</div>
     <div class="product-grid" id="productGrid"></div>
     <div style="margin:20px; text-align:center;" id="pagination"></div>
 </div>
@@ -176,7 +189,7 @@
     };
 
     function render(dataList, page = 1) {
-        currentPage = page;
+        currentPage = page;const pageSize = Number(document.getElementById('pageSizeSelect')?.value || 200);
         const grid = document.getElementById('productGrid');
         grid.innerHTML = '';
         dataList.slice((page - 1) * pageSize, page * pageSize).forEach(arr => {
@@ -184,6 +197,9 @@
             const card = document.createElement('div');
             card.className = 'card';
 card.innerHTML = `
+<label style="position:absolute; top:10px; right:10px; z-index:20; background:rgba(255,255,255,0.92); padding:2px 6px; border-radius:4px; cursor:pointer; font-size:12px;">
+        <input type="checkbox" class="item-check" data-invite-id="${item.inviteId || ''}" ${window.selectedIds?.has(String(item.inviteId || '')) ? 'checked' : ''}> 选
+      </label>
     <div class="judge-tag ${item.judge === 'p0' ? 'bg-p0' : 'bg-p1'}" onclick="checkLink('${item.link1688}')">${item.judge}</div>
     ${item.specialTag ? `<div class="special-tag">${item.specialTag}</div>` : ''}
     <div class="img-container" onclick="document.getElementById('modalImg').src='${item.imgUrl}'; document.getElementById('imageModal').style.display='flex';">
@@ -210,8 +226,8 @@ card.innerHTML = `
         renderPagination(dataList.length);
     }
 
-    function renderPagination(total) {
-        const totalPages = Math.ceil(total / pageSize);
+    function renderPagination(total) {const pageSize = Number(document.getElementById('pageSizeSelect')?.value || 200);
+const totalPages = Math.ceil(total / pageSize);
         const p = document.getElementById('pagination');
         p.innerHTML = `
             <button onclick="changePage(-1)" ${currentPage===1?'disabled':''}>上一页</button>
@@ -276,6 +292,30 @@ card.innerHTML = `
         else if (sort === 'priceDesc') filteredData.sort((a,b) => b[2] - a[2]);
         
         document.getElementById('countDisplay').innerText = `已筛选：${filteredData.length} 款`;
+        window.filteredItems = filteredData.map(mapData);
+if (!window.allItems && Array.isArray(products)) {
+  window.allItems = products.map(mapData);
+}
+```[cite: 14]
+
+### 操作与验证
+
+<Steps>
+  <Step subtitle="第 291 行后、render 前" title="粘贴全局挂载代码">
+    在第 291 行 `countDisplay` 赋值下方、第 292 行 `render(filteredData, 1);` 上方粘贴上面两行代码[cite: 14]。
+    *Verification:* 代码位于 `filteredData.sort(...)` 之后、 `render(...)` 之前，没有 `});` 未闭合或括号错位[cite: 14]。
+  </Step>
+  <Step subtitle="GitHub 编辑页" title="提交并刷新线上页面">
+    保存并提交到 `main` 分支，等 GitHub Pages 部署完成后打开网页并做一次筛选[cite: 1, 3, 10]。
+    *Verification:* 按 `F12` 打开 Console 输入 `window.filteredItems?.length`，返回的数字与页面上“已筛选：XX 款”一致[cite: 3, 14]。
+  </Step>
+</Steps>
+
+<ElicitationsGroup message="如果接线或导出时还有问题：">
+  <Elicitation label="导出仍提示为空" query="挂了 window.filteredItems 后点导出还是提示为空，怎么排查？"/>
+  <Elicitation label="想看卡片勾选框位置" query="帮我看看 render 函数里应该把勾选框插在哪里？"/>
+  <Elicitation label="200 条分页怎么接" query="怎么把 #pageSizeSelect 接进 render 分页逻辑里？"/>
+</ElicitationsGroup>
         render(filteredData, 1);
     }
 
@@ -398,10 +438,176 @@ function copyInviteId(el, inviteId) {
     let timer; 
     const debouncedFilter = () => { clearTimeout(timer); timer = setTimeout(applyFilters, 300); };
     window.onload = loadData;
-</script>
+    const pageSizeSelect = document.getElementById('pageSizeSelect');
+if (pageSizeSelect && !pageSizeSelect.dataset.boundPageSize) {
+  pageSizeSelect.dataset.boundPageSize = '1';
+  pageSizeSelect.addEventListener('change', () => {
+    window.currentPage = 1;
+    if (typeof currentPage !== 'undefined') {
+      currentPage = 1;
+    }
+    if (typeof applyFilters === 'function') {
+      applyFilters();
+    } else if (typeof render === 'function' && Array.isArray(window.filteredItems)) {
+      render(window.filteredItems, 1);
+    }
+  });
+}
+    (() => {
+  const STORAGE_KEY = 'beauty_tools_selected_invite_ids_v1';
+  const FIELD_MAP = {
+    image: ['imgUrl', '图片', 'image'],
+    inviteId: ['inviteId', '邀请ID', 'invite_id'],
+    title: ['title', '标题'],
+    targetPrice: ['price', '目标价'],
+    priceBasis: ['price judge', '参考价依据'],
+    sourceUrl: ['link', '来源链接', 'url']
+  };
+
+  function pickField(row, keys) {
+    if (!row) return '';
+    for (const k of keys) {
+      if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
+        return String(row[k]).trim();
+      }
+    }
+    return '';
+  }
+
+  function pickTitle(row) {
+    if (!row) return '';
+    if (row.title) return String(row.title).trim();
+    const key = Object.keys(row).find((k) => k.startsWith('title'));
+    return key ? String(row[key] ?? '').trim() : '';
+  }
+
+  function pickCategory(row) {
+    if (!row) return '';
+    return [row.l2, row.l3, row.l4]
+      .map((v) => (v === undefined || v === null ? '' : String(v).trim()))
+      .filter(Boolean)
+      .join(' > ');
+  }
+
+  function loadSelectedIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveSelectedIds(set) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+    const el = document.getElementById('selectedCount');
+    if (el) el.textContent = String(set.size);
+  }
+
+  window.selectedIds = window.selectedIds || loadSelectedIds();
+  saveSelectedIds(window.selectedIds);
+
+  function getBatchTag() {
+    const raw = (document.getElementById('exportBatch')?.value || '批次1').trim();
+    return raw.replace(/[\\/:*?"<>|]/g, '_') || '批次1';
+  }
+
+  function getDateStamp() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  }
+
+  function exportToXlsx(items, modeLabel) {
+    if (typeof XLSX === 'undefined') {
+      alert('XLSX 组件未加载，请检查网络或 CDN');
+      return;
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+      alert(modeLabel === '已勾选' ? '请先勾选至少 1 款商品' : '当前筛选结果为空，无法导出');
+      return;
+    }
+    if (items.length > 5000 && !confirm(`当前共 ${items.length} 条，导出 XLSX 可能较慢，是否继续？`)) {
+      return;
+    }
+
+    const batch = getBatchTag();
+    const dateStamp = getDateStamp();
+    const rows = items.map((item) => ({
+      '批次': batch,
+      '图片': pickField(item, FIELD_MAP.image),
+      '邀请 ID': pickField(item, FIELD_MAP.inviteId),
+      '标题': pickTitle(item),
+      '类目': pickCategory(item),
+      '目标价': pickField(item, FIELD_MAP.targetPrice),
+      '参考价依据': pickField(item, FIELD_MAP.priceBasis),
+      '来源链接': pickField(item, FIELD_MAP.sourceUrl)
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const headers = Object.keys(rows[0]);
+    const inviteColIdx = headers.indexOf('邀请 ID');
+    if (inviteColIdx !== -1) {
+      for (let r = 1; r <= rows.length; r++) {
+        const addr = XLSX.utils.encode_cell({ r, c: inviteColIdx });
+        if (ws[addr]) {
+          ws[addr].t = 's';
+          ws[addr].z = '@';
+        }
+      }
+    }
+    ws['!cols'] = [
+      { wch: 10 }, { wch: 36 }, { wch: 24 }, { wch: 38 },
+      { wch: 24 }, { wch: 12 }, { wch: 20 }, { wch: 36 }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, '机会商品');
+    XLSX.writeFile(wb, `美妆机会商品_${dateStamp}_${batch}_${modeLabel}_${items.length}款.xlsx`);
+  }
+
+  document.addEventListener('change', (e) => {
+    const cb = e.target.closest?.('.item-check');
+    if (!cb) return;
+    const id = String(cb.dataset.inviteId || '').trim();
+    if (!id) return;
+    if (cb.checked) window.selectedIds.add(id);
+    else window.selectedIds.delete(id);
+    saveSelectedIds(window.selectedIds);
+  });
+
+  document.getElementById('btnSelectPage')?.addEventListener('click', () => {
+    document.querySelectorAll('.item-check').forEach((cb) => {
+      const id = String(cb.dataset.inviteId || '').trim();
+      if (!id) return;
+      cb.checked = true;
+      window.selectedIds.add(id);
+    });
+    saveSelectedIds(window.selectedIds);
+  });
+
+  document.getElementById('btnClearSelected')?.addEventListener('click', () => {
+    window.selectedIds.clear();
+    document.querySelectorAll('.item-check').forEach((cb) => { cb.checked = false; });
+    saveSelectedIds(window.selectedIds);
+  });
+
+  document.getElementById('btnExportSelected')?.addEventListener('click', () => {
+    const pool = Array.isArray(window.filteredItems) && window.filteredItems.length
+      ? window.filteredItems
+      : (Array.isArray(window.allItems) ? window.allItems : []);
+    const selected = pool.filter((item) => window.selectedIds.has(pickField(item, FIELD_MAP.inviteId)));
+    exportToXlsx(selected, '已勾选');
+  });
+
+  document.getElementById('btnExportFiltered')?.addEventListener('click', () => {
+    exportToXlsx(window.filteredItems || [], '全量筛选');
+  });
+})();</script>
 <footer style="text-align:center; color:#86868b; font-size: 11px; margin-top:80px; padding:40px;">
     <div>Designed by Ethan Cai</div>
     <div>ethan.cai02@shopee.com</div>
+    
 </footer>
 </body>
 </html>
