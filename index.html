@@ -296,23 +296,6 @@ const totalPages = Math.ceil(total / pageSize);
 if (!window.allItems && Array.isArray(products)) {
   window.allItems = products.map(mapData);
 }
-```[cite: 14]
-
-### 操作与验证
-
-<Steps>
-  <Step subtitle="第 291 行后、render 前" title="粘贴全局挂载代码">
-    在第 291 行 `countDisplay` 赋值下方、第 292 行 `render(filteredData, 1);` 上方粘贴上面两行代码[cite: 14]。
-    *Verification:* 代码位于 `filteredData.sort(...)` 之后、 `render(...)` 之前，没有 `});` 未闭合或括号错位[cite: 14]。
-  </Step>
-  <Step subtitle="GitHub 编辑页" title="提交并刷新线上页面">
-    保存并提交到 `main` 分支，等 GitHub Pages 部署完成后打开网页并做一次筛选[cite: 1, 3, 10]。
-    *Verification:* 按 `F12` 打开 Console 输入 `window.filteredItems?.length`，返回的数字与页面上“已筛选：XX 款”一致[cite: 3, 14]。
-  </Step>
-</Steps>
-
-<ElicitationsGroup message="如果接线或导出时还有问题：">
-  <Elicitation label="导出仍提示为空" query="挂了 window.filteredItems 后点导出还是提示为空，怎么排查？"/>
   <Elicitation label="想看卡片勾选框位置" query="帮我看看 render 函数里应该把勾选框插在哪里？"/>
   <Elicitation label="200 条分页怎么接" query="怎么把 #pageSizeSelect 接进 render 分页逻辑里？"/>
 </ElicitationsGroup>
