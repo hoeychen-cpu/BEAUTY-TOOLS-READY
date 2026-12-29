@@ -36,7 +36,7 @@
         .judge-tag { position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .bg-p0 { background: #d4edda; color: #155724; }
         .bg-p1 { background: #d1ecf1; color: #0c5460; }
-        .special-tag { position: absolute; top: 10px; right: 10px; background: linear-gradient(90deg, #ff7a18, #e52e71); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; z-index: 10; }
+        .special-tag {  background: linear-gradient(90deg, #ff7a18, #e52e71); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; z-index: 10; }
         .img-container { width: 100%; height: 220px; background: #fff; overflow: hidden; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: center; cursor: zoom-in; }
         .img-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
         .info { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
@@ -50,6 +50,9 @@
         .footer-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #999; border-top: 1px solid #eee; padding-top: 10px; margin-top: auto; }
         .btn-link { color: #0056b3; font-weight: bold; text-decoration: none; }
         #imageModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; cursor: zoom-out; }
+        .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px 0; }
+.tier-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #fff3e8; color: #d9480f; }
+.select-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; cursor: pointer; user-select: none; background: #fafafa; }
     </style>
 </head>
 <body>
@@ -197,15 +200,18 @@
             const item = mapData(arr);
             const card = document.createElement('div');
             card.className = 'card';
-card.innerHTML = `
-<label style="position:absolute; top:10px; right:10px; z-index:20; background:rgba(255,255,255,0.92); padding:2px 6px; border-radius:4px; cursor:pointer; font-size:12px;">
-        <input type="checkbox" class="item-check" data-invite-id="${item.inviteId || ''}" ${window.selectedIds?.has(String(item.inviteId || '')) ? 'checked' : ''}> 选
-      </label>
+card.innerHTML = `     
     <div class="judge-tag ${item.judge === 'p0' ? 'bg-p0' : 'bg-p1'}" onclick="checkLink('${item.link1688}')">${item.judge}</div>
-    ${item.specialTag ? `<div class="special-tag">${item.specialTag}</div>` : ''}
     <div class="img-container" onclick="document.getElementById('modalImg').src='${item.imgUrl}'; document.getElementById('imageModal').style.display='flex';">
         <img src="${item.imgUrl}" loading="lazy">
     </div>
+    <div class="card-meta">
+  ${item.specialTag ? `<div class="special-tag tier-badge">${item.specialTag}</div>` : ''}
+  <label class="select-pill" onclick="event.stopPropagation()">
+    <input type="checkbox" class="item-check" data-invite-id="${item.inviteId || ''}" ${window.selectedIds?.has(String(item.inviteId || '')) ? 'checked' : ''}>
+    <span>选</span>
+  </label>
+</div>
     <div class="info">
         <div class="title" title="${item.title}">${item.title}</div>
         <div class="price-variant-row">
