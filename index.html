@@ -5,13 +5,52 @@
     <title>美妆工具-VMI最新机会商品</title>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
-        body { font-family: 'PingFang SC', sans-serif; background: #f4f4f7; color: #333; margin: 0; padding: 20px; }
-        .container { max-width: 1200px; margin: 0 auto; }
-        header { background: #ee4d2d; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-        .desc-box { background: rgba(255,255,255,0.2); padding: 10px; margin-top: 10px; border-radius: 4px; font-size: 14px; line-height: 1.6; }
-        .filter-section { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
-        
+       body {
+  background-color: #F7F6F4;
+  color: #222222;
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 10px;
+}
+
+.filter-section {
+  background: #FFFFFF;
+  border: 1px solid #E5E2DC;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.filter-section input,
+.filter-section select {
+  height: 36px;
+  border: 1px solid #DDD9D2;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: #333333;
+  background-color: #FFFFFF;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.filter-section input:focus,
+.filter-section select:focus {
+  border-color: #C5A059;
+  box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.15);
+}
+       
         /* 👇 临时隐藏：待定筛选框（不删除代码） */
         #modelCountFilter {
             display: none;
@@ -56,19 +95,230 @@
 .fav-btn { border: 1px solid #ddd; background: #fff; color: #999; border-radius: 6px; padding: 2px 7px; font-size: 12px; cursor: pointer; line-height: 1.2; }
 .fav-btn.is-fav { border-color: #f59e0b; background: #fffbeb; color: #d97706; }
 #btnToggleFavFilter.active { background: #fffbeb; border-color: #f59e0b; color: #b45309; font-weight: 600; }
+/* ==================== 黑金方案 1：版头、按钮与卡片 ==================== */
+.header-black-gold {
+  position: relative;
+  background: radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.15) 0%, transparent 60%),
+              linear-gradient(135deg, #15161A 0%, #202227 100%);
+  border-radius: 14px;
+  padding: 32px 40px;
+  margin-bottom: 24px;
+  border: 1px solid #332F26;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.header-black-gold::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 60%;
+  height: 180%;
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.12) 0%, rgba(197, 160, 89, 0.03) 50%, transparent 80%);
+  transform: rotate(-15deg);
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.header-black-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.015) 0px, rgba(212, 175, 55, 0.015) 2px, transparent 2px, transparent 10px);
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  position: relative;
+  z-index: 2;
+}
+
+.title-row h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #F7F5F0;
+  margin: 0;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.badge-luxury {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #D4AF37;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: rgba(212, 175, 55, 0.08);
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.desc-box-luxury {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: 10px;
+  padding: 16px 24px;
+  backdrop-filter: blur(4px);
+}
+
+.desc-item {
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #D5D1C9;
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+
+.desc-item:last-child {
+  margin-bottom: 0;
+}
+
+.desc-item .emoji {
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.desc-item .label {
+  font-weight: 600;
+  color: #F0E9DC;
+}
+
+.reset-btn,
+#btnReset {
+  background: #FFFFFF;
+  border: 1px solid #DDD9D2;
+  color: #666666;
+  cursor: pointer;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  height: 36px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.reset-btn:hover,
+#btnReset:hover {
+  background: #F7F5F0;
+  border-color: #B89753;
+  color: #1A1A1A;
+}
+
+.fav-btn-action,
+#btnToggleFavFilter {
+  border: 1px solid #D4AF37;
+  background: #FFFFFF;
+  color: #8C6F2D;
+  font-weight: 500;
+}
+
+#btnToggleFavFilter.active {
+  background: #1D1E22 !important;
+  color: #D4AF37 !important;
+  border-color: #D4AF37 !important;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
+}
+
+#btnExportFav {
+  background: linear-gradient(135deg, #1D1E22 0%, #2D3037 100%) !important;
+  color: #D4AF37 !important;
+  border: 1px solid #D4AF37 !important;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+#btnExportFav:hover {
+  background: linear-gradient(135deg, #2D3037 0%, #3D414B 100%) !important;
+  box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+}
+
+.filtered-count {
+  font-weight: 600;
+  color: #C5A059;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E5E2DC;
+  border-radius: 10px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: #C5A059;
+  box-shadow: 0 8px 20px rgba(197, 160, 89, 0.12);
+}
+
+.fav-btn {
+  border: 1px solid #E5E2DC;
+  background: #FAF9F6;
+  color: #B5B0A5;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.fav-btn:hover {
+  border-color: #D4AF37;
+  color: #D4AF37;
+}
+
+.fav-btn.is-fav {
+  border-color: #D4AF37;
+  background: #1D1E22;
+  color: #D4AF37;
+}
+
+.price,
+.invite-id-box {
+  color: #8C6F2D;
+}
+
+.invite-id-box {
+  border-color: #D4AF37;
+}
+
+.tier-badge {
+  background: #F7F3E8;
+  color: #8C6F2D;
+}
+
+.special-tag {
+  background: linear-gradient(90deg, #1D1E22, #3A352A);
+  color: #E8CF8A;
+}
     </style>
 </head>
 <body>
 <div class="container">
-    <header>
-        <h1>美妆类目-VMI最新机会商品</h1>
-        <div class="desc-box">
-🔥备注：选好后复制对应品的邀请id到 SCS 卖家后台 -> 【商品管理】 -> 【机会商品】 -> 【输入邀请id】 -> 【点击立刻报名】 -> 即可进行提报。详情可在企微联系买手<br>
-💰高效提报：单击红框 ID 快速复制，单击红框ID可快速复制，搜索该ID报满所有型号流量翻倍！<br>
-📈价格有问题：点击左上角“1688三档价”查看核价链接，联系买手申诉。<br>
-📥 批量下载：勾选需要的商品（支持跨页保留，可切换 50/100/200 款/页），点击【导出已勾选】或【导出当前筛选全部】下载 Excel。<br>
-⭐ 点 ★ 收藏商品（跨页保存），切【只看收藏】筛选，点【导出收藏】下载 Excel；再点【只看收藏】退出。 </div>
-    </header>
+<header class="header-black-gold">
+  <div class="header-content">
+    <div class="title-row">
+      <h1>美妆类目 - VMI 最新机会商品</h1>
+      <span class="badge-luxury">BUYER CONSOLE / OPPORTUNITY</span>
+    </div>
+    <div class="desc-box-luxury">
+      <div class="desc-item"><span class="emoji">🔥</span> <span class="label">备注：</span>选好后复制对应品的邀请id到 SCS 卖家后台 → 【商品管理】 → 【机会商品】 → 【输入邀请id】 → 【点击立刻报名】即可进行提报。</div>
+      <div class="desc-item"><span class="emoji">💰</span> <span class="label">高效提报：</span>单击红框 ID 快速复制，搜索该ID报满所有型号流量翻倍！</div>
+      <div class="desc-item"><span class="emoji">📈</span> <span class="label">价格问题：</span>点击左上角“1688三档价”查看核价链接，联系买手申诉。</div>
+      <div class="desc-item"><span class="emoji">📥</span> <span class="label">批量下载：</span>勾选需要的商品（支持跨页保留），点击【导出已勾选】或【导出当前筛选全部】下载 Excel。</div>
+      <div class="desc-item"><span class="emoji">⭐</span> <span class="label">点 ★ 收藏商品：</span>（跨页保存），切【只看收藏】筛选，点【导出收藏】下载 Excel；再点【只看收藏】退出。</div>
+    </div>
+  </div>
+</header>
     <div class="filter-section">
         <input type="text" id="searchInput" placeholder="搜索标题/邀请ID" oninput="debouncedFilter()">
         <select id="l1Filter" onchange="updateL2(); updateL3(); applyFilters()"><option value="">二级类目(全部)</option></select>
