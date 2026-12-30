@@ -53,6 +53,9 @@
         .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px 0; }
 .tier-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #fff3e8; color: #d9480f; }
 .select-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; cursor: pointer; user-select: none; background: #fafafa; }
+.fav-btn { border: 1px solid #ddd; background: #fff; color: #999; border-radius: 6px; padding: 2px 7px; font-size: 12px; cursor: pointer; line-height: 1.2; }
+.fav-btn.is-fav { border-color: #f59e0b; background: #fffbeb; color: #d97706; }
+#btnToggleFavFilter.active { background: #fffbeb; border-color: #f59e0b; color: #b45309; font-weight: 600; }
     </style>
 </head>
 <body>
@@ -116,6 +119,8 @@
   <button id="btnClearSelected" type="button" style="padding:6px 12px;">清空勾选</button>
   <button id="btnExportSelected" type="button" style="padding:6px 12px;">导出已勾选 (<span id="selectedCount">0</span>)</button>
   <button id="btnExportFiltered" type="button" style="padding:6px 12px;">导出当前筛选全部</button>
+<button id="btnToggleFavFilter" type="button" style="padding:6px 12px;">只看收藏 (<span id="favCount">0</span>)</button>
+<button id="btnExportFav" type="button" style="padding:6px 12px;">导出收藏</button>
 </div>
     <div class="product-grid" id="productGrid"></div>
     <div style="margin:20px; text-align:center;" id="pagination"></div>
@@ -211,6 +216,7 @@ card.innerHTML = `
     <input type="checkbox" class="item-check" data-invite-id="${item.inviteId || ''}" ${window.selectedIds?.has(String(item.inviteId || '')) ? 'checked' : ''}>
     <span>选</span>
   </label>
+  <button type="button" class="fav-btn ${window.favIds?.has(String(item.inviteId || '').trim()) ? 'is-fav' : ''}" onclick="event.stopPropagation(); toggleFavorite('${item.inviteId || ''}')">★</button>
 </div>
     <div class="info">
         <div class="title" title="${item.title}">${item.title}</div>
@@ -277,6 +283,7 @@ const totalPages = Math.ceil(total / pageSize);
         filteredData = products.filter(arr => {
             const i = mapData(arr);
             const isInPriceRange = i.price >= minRange && i.price <= maxRange;
+            const isFavMatch = !window.onlyFavorites || (window.favIds && window.favIds.has(String(i.inviteId || '').trim()));
             
             let isMatchPriceLevel = true;
             if (priceLevel) {
@@ -291,7 +298,8 @@ const totalPages = Math.ceil(total / pageSize);
                    (!dateFilter || i.date === dateFilter) && // 新增：更新时间筛选
                    (!tag || i.specialTag === tag) && 
                    (i.price >= min && i.price <= max) && 
-                   isInPriceRange && isMatchPriceLevel;
+                   isInPriceRange && isMatchPriceLevel &&
+                   isFavMatch
         });
         
         const sort = document.getElementById('sortOrder').value;
@@ -494,7 +502,36 @@ if (pageSizeSelect && !pageSizeSelect.dataset.boundPageSize) {
 
   window.selectedIds = window.selectedIds || loadSelectedIds();
   saveSelectedIds(window.selectedIds);
+const FAV_STORAGE_KEY = 'merchant_fav_ids_v1';
+window.onlyFavorites = false;
 
+function loadFavIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || '[]');
+    return new Set(Array.isArray(raw) ? raw.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFavIds(set) {
+  localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...set]));
+  const el = document.getElementById('favCount');
+  if (el) el.textContent = String(set.size);
+}
+
+window.favIds = window.favIds || loadFavIds();
+saveFavIds(window.favIds);
+
+window.toggleFavorite = function (rawId) {
+  const id = String(rawId || '').trim();
+  if (!id) return;
+  if (window.favIds.has(id)) window.favIds.delete(id);
+  else window.favIds.add(id);
+  saveFavIds(window.favIds);
+  if (typeof applyFilters === 'function') applyFilters();
+  else if (typeof render === 'function') render(filteredData || [], currentPage || 1);
+};
   function getBatchTag() {
     const raw = (document.getElementById('exportBatch')?.value || '批次1').trim();
     return raw.replace(/[\\/:*?"<>|]/g, '_') || '批次1';
@@ -591,6 +628,34 @@ if (pageSizeSelect && !pageSizeSelect.dataset.boundPageSize) {
   document.getElementById('btnExportFiltered')?.addEventListener('click', () => {
     exportToXlsx(window.filteredItems || [], '全量筛选');
   });
+
+document.getElementById('btnExportFav')?.addEventListener('click', () => {
+  const favSet = window.favIds || new Set();
+  if (!favSet.size) {
+    alert('当前还没有收藏任何商品');
+    return;
+  }
+  const pool = Array.isArray(window.allItems) && window.allItems.length
+    ? window.allItems
+    : (Array.isArray(window.filteredItems) ? window.filteredItems : []);
+  const seen = new Set();
+  const favItems = pool.filter((item) => {
+    const rawId = typeof pickField === 'function' && typeof FIELD_MAP !== 'undefined'
+      ? pickField(item, FIELD_MAP.inviteId)
+      : item?.inviteId;
+    const id = String(rawId || '').trim();
+    if (!id || !favSet.has(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  exportToXlsx(favItems, '收藏夹');
+});  
+document.getElementById('btnToggleFavFilter')?.addEventListener('click', (e) => {
+  window.onlyFavorites = !window.onlyFavorites;
+  e.currentTarget.classList.toggle('active', window.onlyFavorites);
+  if (typeof applyFilters === 'function') applyFilters();
+  else if (typeof render === 'function') render(filteredData || [], currentPage || 1);
+});        
 })();</script>
 <footer style="text-align:center; color:#86868b; font-size: 11px; margin-top:80px; padding:40px;">
     <div>Designed by Ethan Cai</div>
