@@ -335,6 +335,108 @@
   color: #9A762B !important;
   font-weight: 600 !important;
 }
+.product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #eceae4;
+}
+
+/* 图片区：右上角仅放收藏星 */
+.card-media {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f7f7f5;
+}
+
+.card-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fav-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #8c8c8c;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fav-btn.is-active {
+  color: #d98200;
+  border-color: rgba(217, 130, 0, 0.35);
+}
+
+/* 操作栏：左侧保留价格档位，右侧放放大版“选”框 */
+.card-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.select-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #d5d7dc;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+  cursor: pointer;
+  user-select: none;
+}
+
+.select-pill input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #1f2937;
+}
+
+.select-pill:has(input:checked) {
+  border-color: #1f2937;
+  background: #f3f4f6;
+}
+
+/* 卡片最下方红框外：弱化“优先”标记 */
+.card-priority-footer {
+  margin-top: 8px;
+  min-height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.priority-tag-muted {
+  font-size: 11px;
+  line-height: 1.2;
+  color: #9ca3af;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
     </style>
 </head>
 <body>
@@ -376,7 +478,10 @@
             <option value="20-50">20-50</option>
             <option value="50+">50+</option>
         </select>
-
+<label style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid #DDD9D2;border-radius:6px;background:#fff;font-size:13px;color:#333;cursor:pointer;box-sizing:border-box;">
+    <input type="checkbox" id="onlyPriorityFilter" onchange="applyFilters()" />
+  <span>仅看优先商品</span>
+</label>
         
         <!-- 该筛选框对应左下角的tag 【目前已隐藏，代码保留】 -->
         <select id="modelCountFilter" onchange="applyFilters()">
@@ -554,7 +659,7 @@ const totalPages = Math.ceil(total / pageSize);
         const max = parseFloat(document.getElementById('maxPrice').value) || Infinity;
         const priceRange = document.getElementById('priceRangeFilter').value;
         const priceLevel = document.getElementById('modelCountFilter').value;
-
+const onlyPriority = Boolean(document.getElementById('onlyPriorityFilter')?.checked);
         let minRange = 0, maxRange = Infinity;
         if (priceRange) {
             const [start, end] = priceRange.split('-');
@@ -570,7 +675,12 @@ const totalPages = Math.ceil(total / pageSize);
             const i = mapData(arr);
             const isInPriceRange = i.price >= minRange && i.price <= maxRange;
             const isFavMatch = !window.onlyFavorites || (window.favIds && window.favIds.has(String(i.inviteId || '').trim()));
-            
+            const rawPriority =
+  arr?.priority_flag ?? arr?.['优先权'] ?? arr?.['优先'] ?? i?.priority_flag ?? i?.['优先权'] ?? i?.['优先'] ?? '';
+const isPriorityItem = ['1', 'true', 'yes', 'y', '是', '优先'].includes(
+  String(rawPriority).trim().toLowerCase()
+);
+const isPriorityMatch = !onlyPriority || isPriorityItem;
             let isMatchPriceLevel = true;
             if (priceLevel) {
                 isMatchPriceLevel = i.modelCount === priceLevel;
@@ -584,8 +694,9 @@ const totalPages = Math.ceil(total / pageSize);
                    (!dateFilter || i.date === dateFilter) && // 新增：更新时间筛选
                    (!tag || i.specialTag === tag) && 
                    (i.price >= min && i.price <= max) && 
-                   isInPriceRange && isMatchPriceLevel &&
-                   isFavMatch
+                   isInPriceRange && isMatchPriceLevel
+                   && isPriorityMatch
+                   && isFavMatch
         });
         
         const sort = document.getElementById('sortOrder').value;
@@ -614,7 +725,9 @@ if (!window.allItems && Array.isArray(products)) {
         document.getElementById('minPrice').value = '';
         document.getElementById('maxPrice').value = '';
         document.getElementById('sortOrder').value = '';
-        // 重置后重新加载所有三级、四级类目（不再依赖二级）
+  const p = document.getElementById('onlyPriorityFilter');
+  if (p) p.checked = false;
+  // 重置后重新加载所有三级、四级类目（不再依赖二级）
         initL2Filter(); 
         initL3Filter();
         applyFilters();
@@ -941,7 +1054,32 @@ document.getElementById('btnToggleFavFilter')?.addEventListener('click', (e) => 
   e.currentTarget.classList.toggle('active', window.onlyFavorites);
   if (typeof applyFilters === 'function') applyFilters();
   else if (typeof render === 'function') render(filteredData || [], currentPage || 1);
-});        
+});
+function isPriorityItem(item) {
+    const raw =
+      (typeof pickField === 'function' && typeof FIELD_MAP !== 'undefined' && FIELD_MAP.priority_flag
+        ? pickField(item, FIELD_MAP.priority_flag)
+        : '') ??
+      item?.priority_flag ??
+      item?.['优先权'] ??
+      item?.['优先'] ??
+      '';
+    const v = String(raw).trim().toLowerCase();
+    return ['1', 'true', 'yes', 'y', '是', '优先'].includes(v);
+  }
+
+  document.getElementById('onlyPriorityFilter')?.addEventListener('change', (e) => {
+    window.onlyPriority = Boolean(e.currentTarget.checked);
+    if (typeof applyFilters === 'function') {
+      applyFilters();
+    } else if (typeof render === 'function' && Array.isArray(window.allItems)) {
+      const next = window.onlyPriority
+        ? window.allItems.filter(isPriorityItem)
+        : window.allItems;
+      window.filteredItems = next;
+      render(next, 1);
+    }
+  });
 })();</script>
 <footer style="text-align:center; color:#86868b; font-size: 11px; margin-top:80px; padding:40px;">
     <div>Designed by Ethan Cai</div>
